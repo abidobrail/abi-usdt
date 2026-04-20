@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABI do Brasil - Calculadora USDT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 md:p-8">
+
+    <header class="w-full max-w-md mb-8 text-center">
+        <div class="inline-block bg-yellow-500 text-slate-900 font-black px-4 py-1 rounded-full text-xs mb-2 tracking-widest uppercase">
+            Business Tool
+        </div>
+        <h1 class="text-3xl font-extrabold text-white">ABI <span class="text-yellow-500">do Brasil</span></h1>
+        <p class="text-slate-400 text-sm mt-1">Calculadora de Arbitraje USDT</p>
+    </header>
+
+    <main class="w-full max-w-md space-y-6">
+        <section class="glass-card p-6 rounded-3xl shadow-2xl">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">Precio Spot Actual</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-3.5 text-slate-500 font-bold">$</span>
+                        <input type="number" id="spotPrice" step="any" class="w-full bg-slate-800 border-none rounded-2xl p-4 pl-10 text-white focus:ring-2 focus:ring-yellow-500 outline-none text-lg font-semibold" placeholder="Ej: 5.20" oninput="calcular()">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-800/50 p-3 rounded-2xl border border-slate-700">
+                        <p class="text-[10px] text-slate-500 font-bold uppercase">Comisión Plataforma</p>
+                        <p class="text-sm font-bold text-red-400">0.9%</p>
+                    </div>
+                    <div class="bg-slate-800/50 p-3 rounded-2xl border border-slate-700">
+                        <p class="text-[10px] text-slate-500 font-bold uppercase">Tu Lucro ABI</p>
+                        <p class="text-sm font-bold text-emerald-400">1.0%</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="results" class="hidden space-y-4">
+            <div class="bg-yellow-500 text-slate-900 p-6 rounded-3xl shadow-lg relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-xs font-black uppercase opacity-70">Precio Sugerido al Cliente</p>
+                    <h2 id="clientPrice" class="text-4xl font-black mt-1 tracking-tight">$0.00</h2>
+                    <p class="text-[11px] font-bold mt-2 opacity-80">* Incluye costos de operación + tu 1%</p>
+                </div>
+                <i class="fas fa-hand-holding-usd absolute -right-4 -bottom-4 text-8xl opacity-10 rotate-12"></i>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="glass-card p-4 rounded-2xl">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Costo Operativo</p>
+                    <p id="opCost" class="text-lg font-bold text-slate-200">$0.00</p>
+                </div>
+                <div class="glass-card p-4 rounded-2xl border-l-4 border-emerald-500">
+                    <p class="text-[10px] text-emerald-500 font-bold uppercase mb-1">Tu Ganancia Neta</p>
+                    <p id="profit" class="text-lg font-bold text-emerald-400">$0.00</p>
+                </div>
+            </div>
+        </section>
+        
+        <div id="emptyState" class="text-center py-10 text-slate-500 italic text-sm">
+            Ingresa el precio spot para ver los cálculos...
+        </div>
+    </main>
+
+    <script>
+        function calcular() {
+            const spot = parseFloat(document.getElementById('spotPrice').value);
+            const results = document.getElementById('results');
+            const empty = document.getElementById('emptyState');
+
+            if (!spot || spot <= 0) {
+                results.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            results.classList.remove('hidden');
+            empty.classList.add('hidden');
+
+            // 1. Costo real con la comisión de la plataforma (0.9%)
+            const platformFee = spot * 0.009;
+            const operationalCost = spot + platformFee;
+
+            // 2. Aplicar tu lucro del 1% sobre el precio spot
+            const myProfit = spot * 0.01;
+
+            // 3. Precio final al cliente
+            const finalPrice = operationalCost + myProfit;
+
+            // Renderizar
+            document.getElementById('clientPrice').innerText = finalPrice.toFixed(4);
+            document.getElementById('opCost').innerText = '$' + operationalCost.toFixed(4);
+            document.getElementById('profit').innerText = '$' + myProfit.toFixed(4);
+        }
+    </script>
+</body>
+</html>
